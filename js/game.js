@@ -456,8 +456,25 @@
 	el.field.addEventListener('pointerdown', (e) => {
 		if (e.pointerType === 'mouse' && e.button > 2) return;
 		moveGun(toField(e));       // на тач-экране курсора нет — наводимся в точку касания
+		if (e.pointerType === 'touch') {
+			setTouchUi(true);      // касание только двигает пистолет, стреляет кнопка FIRE
+			return;
+		}
 		fire();
 	});
+
+	/* ---------- Сенсорное управление: кнопка FIRE ---------- */
+	const fireBtn = $('fireBtn');
+
+	function setTouchUi(on) { document.body.classList.toggle('is-touch', on || document.body.classList.contains('is-touch')); }
+	setTouchUi(window.matchMedia('(pointer: coarse)').matches);
+
+	fireBtn.addEventListener('pointerdown', (e) => {
+		e.preventDefault();
+		fire();
+		if (navigator.vibrate) navigator.vibrate(12);
+	});
+	fireBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 
 	/* =========================================================
 	   Полноэкранный режим: кнопка в углу и клавиша F; выход — Esc (его обрабатывает сам браузер)
